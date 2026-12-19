@@ -47,8 +47,8 @@ Oba běhy níže jsou ostré. OpenAI část spotřebovává kvótu nebo API kred
 Pokusy spouštěj ze stejné distribuce. Každý agent potřebuje místní příkaz php.
 
 ```bash
-read -rp 'ID modelu OpenAI: ' MODEL
-python3 bench.py run --openai "$MODEL" --tasks event --repeats 1 --timeout 300
+printf 'ID modelu OpenAI: ' && IFS= read -r MODEL &&
+  python3 bench.py run --openai "${MODEL:?Chybí ID modelu}" --tasks event --repeats 1 --timeout 300
 ```
 
 Zkontroluj v novém adresáři runs výsledky, stderr.log, events.jsonl a u Qwenu ollama.txt.
