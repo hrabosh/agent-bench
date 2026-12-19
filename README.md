@@ -1,5 +1,7 @@
 # Agent Bench · PHP pilot
 
+[Lokální test 4B, 7B, 14B a 27B bez agenta a diagnostika běhu](LOCAL.md)
+
 Porovnání lokálního Qwenu přes Ollamu a zvoleného modelu OpenAI ve stejném Codex CLI.
 Pět syntetických úloh, tři nezávislé pokusy na každou stranu, celkem 30 běhů.
 Cílem je odhadnout, které malé změny oba agenti zvládnou bez lidské opravy.
