@@ -85,3 +85,30 @@ Při změně dalších sledovaných souborů nebo přidání neignorovaných sou
 - Testy jsou veřejné, oddělené od pracovního adresáře agenta. Nejde o ochranu před úmyslným podváděním. Codex workspace-write může číst i mimo projekt a agent může spustit PHP přímo v pracovním prostředí. Používej izolovaný vývojový účet nebo jednorázovou VM. Docker omezuje dodatečné hodnocení, ne celý běh agenta. Logy mohou obsahovat citlivé údaje, proto je nesdílej bez kontroly.
 
 [Codex CLI](https://developers.openai.com/codex/cli/reference/) · [Ollama a Codex](https://docs.ollama.com/integrations/codex)
+
+## Přímé měření GGUF přes llama.cpp
+
+Spusť lokální `llama-server` s modelem GGUF, jedním slotem (`-np 1`),
+aliasem `--alias ornith9b`, kontextem `-c 8192`, hostem `127.0.0.1` a portem `8080`.
+Pro Ornith 1.5 9B lze použít `--reasoning on --reasoning-budget 2048`.
+Nastavení thinking a GPU offload se řídí příkazem serveru, ne spouštěčem benchmarku.
+
+```bash
+python3 -m unittest -v test_llama
+python3 llama.py --model ornith9b --context 8192 --tokens 4096 --timeout 1200
+```
+
+Příkaz používá stejné zadání a izolovaný Docker hodnotitel jako `local.py`,
+výchozí sampling pro programování Ornithu (temperature 0.6, top_p 0.95,
+top_k 20, min_p 0, presence_penalty 0, repeat_penalty 1), seed 42
+a vypnuté opakované využití prompt cache. Při opakování se seed postupně zvyšuje.
+Pro jednotlivé úlohy nastav `--tasks event retry`, pro jiné modely `--model ALIAS`
+a případně další sampling podle jejich model card (`python3 llama.py --help`).
+Výsledky v `runs/llama-*` zahrnují nezkrácené API odpovědi včetně dostupného
+reasoning, request, řešení, výsledek hodnotitele, usage, timing a metadata serveru.
+`--note` slouží k zaznamenání runtime, kvantizace a hardwarové konfigurace.
+Časy nezahrnují předchozí načtení GGUF serverem; VRAM zde neměříme.
+Jde o one-shot generování bez nástrojů a následné opravy, nikoli test agenta.
+Porovnávej odděleně od Codex CLI a zohledni odlišný thinking a sampling.
+
+Oficiální dokumentace: [llama-server](https://github.com/ggml-org/llama.cpp/tree/master/tools/server) · [Ornith 1.5 9B](https://huggingface.co/ornith-ai/Ornith-1.5-9B).
