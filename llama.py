@@ -10,14 +10,17 @@ import bench
 from local import extract, prompt, report, save
 
 
-def api(port, endpoint, data=None, timeout=15):
+def api(port, endpoint, data=None, timeout=15, *, token=None):
     conn = http.client.HTTPConnection("127.0.0.1", port, timeout=timeout)
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["Authorization"] = "Bearer " + token
     try:
         conn.request(
             "GET" if data is None else "POST",
             endpoint,
             None if data is None else json.dumps(data),
-            {"Content-Type": "application/json"},
+            headers,
         )
         response = conn.getresponse()
         raw = response.read(16_000_001)
@@ -35,7 +38,7 @@ def api(port, endpoint, data=None, timeout=15):
         conn.close()
 
 
-def generate(row, folder, args, image):
+def generate(row, folder, args, image, *, token=None):
     body = {
         "model": args.model,
         "messages": [{"role": "user", "content": prompt(row["task"])}],
@@ -53,7 +56,8 @@ def generate(row, folder, args, image):
     save(folder / "request.json", body)
     start = time.monotonic()
     try:
-        result = api(args.port, "/v1/chat/completions", body, args.timeout)
+        kwargs = {"token": token} if token else {}
+        result = api(args.port, "/v1/chat/completions", body, args.timeout, **kwargs)
     finally:
         row["seconds"] = round(time.monotonic() - start, 3)
     save(folder / "response.json", result)
